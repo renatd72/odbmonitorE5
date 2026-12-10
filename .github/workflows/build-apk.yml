@@ -46,13 +46,19 @@ jobs:
         run: |
           python -m pip install --upgrade pip wheel setuptools cython==0.29.36 buildozer
 
-      - name: Build APK
+     - name: Build APK
         run: |
           SDK_DIR="$HOME/.buildozer/android/platform/android-sdk"
-          mkdir -p "$SDK_DIR"
-          if [ -x "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" ]; then
-            yes | "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_DIR" "platforms;android-33" "build-tools;33.0.2" || true
+          CMDLINE_DIR="$SDK_DIR/cmdline-tools"
+          mkdir -p "$CMDLINE_DIR"
+          if [ ! -x "$CMDLINE_DIR/latest/bin/sdkmanager" ]; then
+            curl -fsSL https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o /tmp/cmdline-tools.zip
+            unzip -q /tmp/cmdline-tools.zip -d "$CMDLINE_DIR/tmp"
+            mv "$CMDLINE_DIR/tmp/cmdline-tools" "$CMDLINE_DIR/latest"
+            rm -rf "$CMDLINE_DIR/tmp" /tmp/cmdline-tools.zip
           fi
+          yes | "$CMDLINE_DIR/latest/bin/sdkmanager" --sdk_root="$SDK_DIR" --licenses >/dev/null || true
+          yes | "$CMDLINE_DIR/latest/bin/sdkmanager" --sdk_root="$SDK_DIR" "platform-tools" "platforms;android-33" "build-tools;33.0.2"
           buildozer android debug
 
       - name: Upload APK artifact
