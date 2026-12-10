@@ -49,6 +49,8 @@ jobs:
 
       - name: Build APK
         run: |
+          unset LD_LIBRARY_PATH
+          buildozer android debug
           SDK_DIR="$HOME/.buildozer/android/platform/android-sdk"
           mkdir -p "$SDK_DIR/cmdline-tools" "$SDK_DIR/tools/bin"
           if [ ! -x "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" ]; then
